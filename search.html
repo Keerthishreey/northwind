@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search Products</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+  <h2 class="text-center mb-4">🔍 Search Products by Name or Category</h2>
+  
+  <div class="input-group mb-4">
+    <input type="text" id="searchInput" class="form-control" placeholder="Type a product name or category, e.g. Beverages">
+    <button class="btn btn-primary" onclick="searchProduct()">Search</button>
+  </div>
+
+  <table class="table table-bordered">
+    <thead class="table-dark">
+      <tr>
+        <th>ProductID</th>
+        <th>ProductName</th>
+        <th>Category</th>
+        <th>UnitPrice</th>
+      </tr>
+    </thead>
+    <tbody id="resultBody"></tbody>
+  </table>
+
+  <a href="index.html" class="btn btn-secondary mt-3">⬅ Back to Dashboard</a>
+</div>
+
+<script>
+const BASE_URL = "http://127.0.0.1:5000";
+
+async function searchProduct() {
+  const query = document.getElementById('searchInput').value.trim();
+  const tbody = document.getElementById('resultBody');
+  tbody.innerHTML = '';
+
+  if (!query) {
+    alert('Please enter a search keyword!');
+    return;
+  }
+
+  const res = await fetch(`${BASE_URL}/search?q=${query}`);
+  const data = await res.json();
+
+  if (data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center">No products found</td></tr>';
+  } else {
+    data.forEach(item => {
+      tbody.innerHTML += `
+        <tr>
+          <td>${item.ProductID}</td>
+          <td>${item.ProductName}</td>
+          <td>${item.CategoryName}</td>
+          <td>${item.UnitPrice}</td>
+        </tr>`;
+    });
+  }
+}
+</script>
+</body>
+</html>
